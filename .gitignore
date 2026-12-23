@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Dữ liệu và checkpoint: đính kèm vào GitHub Releases, không commit
+datasets/
+*.pth
+*.pt
+*.ckpt
+
+.vscode/
+.idea/
+.DS_Store

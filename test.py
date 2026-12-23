@@ -1,12 +1,14 @@
+import argparse
+
 import torch
 from PIL import Image
 from torchvision import transforms
-from model.madnet import MADNet
+from madnet import MADNet
 import matplotlib.pyplot as plt
 
-def test(image_path):
+def test(image_path, weights):
     model = MADNet()
-    model.load_state_dict(torch.load('madnet_epoch_100.pth', map_location='cpu'))
+    model.load_state_dict(torch.load(weights, map_location='cpu', weights_only=True))
     model.eval()
 
     img = Image.open(image_path).convert('RGB')
@@ -30,4 +32,9 @@ def test(image_path):
     plt.imshow(sr.squeeze().permute(1, 2, 0).numpy() * 0.5 + 0.5)
     plt.show()
 
-test('datasets/train/LR/0021.png') 
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Chạy MADNet trên một ảnh')
+    parser.add_argument('image', help='Đường dẫn ảnh đầu vào')
+    parser.add_argument('--weights', default='madnet_epoch_100.pth')
+    args = parser.parse_args()
+    test(args.image, args.weights)

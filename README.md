@@ -35,14 +35,13 @@ Project bao gồm toàn bộ pipeline cơ bản: chuẩn bị dữ liệu HR/LR,
 ├── test.py                    # Nạp checkpoint và chạy suy luận trên một ảnh
 ├── in.py                      # Kiểm tra nhanh kích thước ảnh trong thư mục
 ├── requirements.txt           # Danh sách thư viện Python
-├── madnet_epoch_100.pth       # Checkpoint mô hình sau epoch 100
 └── datasets/
     └── train/
         ├── HR/                # Ảnh mục tiêu độ phân giải cao
         └── LR/                # Ảnh đầu vào độ phân giải thấp
 ```
 
-> Lưu ý: các file `train.py` và `test.py` hiện import `MADNet` từ `model.madnet`, trong khi file được cung cấp trong repository là `madnet.py` ở thư mục gốc. Nếu thư mục `model/` chưa tồn tại trong môi trường chạy, cần đổi import thành `from madnet import MADNet`, hoặc chuyển `madnet.py` vào `model/madnet.py` và thêm `model/__init__.py`.
+> Trọng số mô hình không nằm trong mã nguồn. Tải `madnet_epoch_100.pth` ở mục [Releases](https://github.com/Cuongtutrinh/xu_ly_sieu_phan_giai_anh_CNN/releases) và đặt vào thư mục gốc, hoặc tự huấn luyện bằng `train.py`.
 
 ## Kiến trúc MADNet
 
@@ -280,16 +279,10 @@ madnet_epoch_100.pth
 
 ## Chạy thử mô hình
 
-Cập nhật đường dẫn ảnh trong dòng cuối của `test.py` nếu cần:
-
-```python
-test('datasets/train/LR/0021.png')
-```
-
-Sau đó chạy:
+Chạy:
 
 ```bash
-python test.py
+python test.py duong/dan/anh.png --weights madnet_epoch_100.pth
 ```
 
 Cửa sổ Matplotlib sẽ hiển thị:
@@ -299,19 +292,7 @@ Cửa sổ Matplotlib sẽ hiển thị:
 
 ## Kiểm tra kích thước ảnh
 
-File `in.py` là script tiện ích để in kích thước một số ảnh trong thư mục. Tuy nhiên, đường dẫn hiện tại trong file là đường dẫn tuyệt đối trên một máy Windows cụ thể:
-
-```text
-D:/Hoc_lap_trinh/MADNet_Project/datasets/train/HR
-```
-
-Cần thay đổi biến `lr_dir` thành đường dẫn tương đối của project trước khi sử dụng:
-
-```python
-lr_dir = 'datasets/train/HR'
-```
-
-Chạy bằng:
+File `in.py` là script tiện ích để in kích thước một số ảnh trong thư mục. Chạy bằng:
 
 ```bash
 python in.py
@@ -323,14 +304,11 @@ python in.py
 - Dataset không được mô tả chi tiết và không có train/validation split riêng.
 - `DataLoader` ghép ảnh HR và LR theo tên file nhưng chưa kiểm tra chủ động các file bị thiếu hoặc sai kích thước.
 - Chỉ lưu checkpoint ở epoch 100; chưa lưu checkpoint tốt nhất theo validation loss.
-- `test.py` đang cố định một đường dẫn ảnh đầu vào.
-- Import `from model.madnet import MADNet` cần được đồng bộ với vị trí thực tế của `madnet.py`.
 - `prepare_data.py` ghi đè dữ liệu HR, có thể gây mất ảnh gốc.
 - Chuẩn hóa ảnh trong dataset chưa chuyển đổi rõ ràng ảnh về RGB trước khi tensor hóa.
 
 ## Cải tiến đề xuất
 
-- Tách `madnet.py` vào package `model/` hoặc sửa các import cho thống nhất.
 - Thêm tham số dòng lệnh cho đường dẫn dữ liệu, checkpoint, số epoch và learning rate.
 - Không ghi đè ảnh HR; lưu dữ liệu đã crop vào thư mục xử lý riêng.
 - Thêm validation set và theo dõi validation loss.
@@ -339,7 +317,6 @@ python in.py
 - Kiểm tra kích thước, định dạng và cặp tên file LR/HR trước khi huấn luyện.
 - Thêm seed để kết quả thí nghiệm có thể tái lập.
 - Sử dụng mixed precision và batch size phù hợp khi huấn luyện trên GPU.
-- Thêm `.gitignore` cho dataset lớn, cache Python và checkpoint nếu không muốn lưu binary model trực tiếp trên Git.
 
 ## Giấy phép
 

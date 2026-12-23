@@ -4,7 +4,7 @@ from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 from PIL import Image
 import os
-from model.madnet import MADNet
+from madnet import MADNet
 import matplotlib.pyplot as plt
 
 class SRDataset(Dataset):
